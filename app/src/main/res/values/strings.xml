@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">喵注音</string>
+    <string name="subtype_zhuyin">注音（繁體中文）</string>
+    <color name="icon_bg">#F2B63C</color>
+    <style name="App" parent="@android:style/Theme.DeviceDefault.Light.DarkActionBar" />
+</resources>

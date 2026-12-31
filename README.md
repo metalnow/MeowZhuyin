@@ -1,0 +1,43 @@
+# 喵注音
+
+貓會伸手幫你按鍵的 Android 注音輸入法。Android 8.0 以上，沒有網路權限，沒有第三方函式庫。
+
+## 安裝
+
+1. 安裝 `MeowZhuyin.apk`（需允許安裝未知來源的 App）。
+2. 打開「喵注音」，依序按 1（啟用）和 2（切換）。
+
+## 打字
+
+| 操作 | 結果 |
+|---|---|
+| `ㄋㄧˇㄏㄠˇ`、`ㄋㄧㄏㄠ`、`ㄋㄏ` | 都能出「你好」，聲調與韻母可省略 |
+| 空格 | 一聲；已有聲調時送出第一個候選 |
+| 確認 | 送出目前整句 |
+| 點候選字 | 可逐段選字，選過的組合會記住 |
+| 空格左右滑 | 移動游標 |
+| 長按「中/英」 | 切換其他輸入法 |
+| 長按刪除 | 連續刪除 |
+
+## 編譯
+
+- Android Studio：直接開啟此資料夾。
+- 命令列（Debian/Ubuntu，不需 Gradle）：`./build.sh`
+- 測試與動畫預覽（在電腦上跑，不需手機）：`test/run.sh`
+
+`debug.keystore` 是公開的測試金鑰，只供自己安裝；要上架請換成自己的金鑰。
+
+## 程式結構
+
+| 檔案 | 內容 |
+|---|---|
+| `Cat.java` | 貓的動作、表情與繪製 |
+| `KeyboardView.java`、`Key.java` | 版面、觸控、繪製 |
+| `Composer.java`、`Lexicon.java`、`UserDict.java` | 整句轉換、詞庫、選字學習 |
+| `ImeCore.java` | 按鍵事件到文字 |
+| `MeowService.java` | 與 Android 系統的介面 |
+| `tools/build_lexicon.py` | 由 McBopomofo 的 `data.txt` 產生詞庫 |
+
+## 詞庫授權
+
+詞庫來自 [McBopomofo 小麥注音](https://github.com/openvanilla/McBopomofo)，MIT License，全文在 `app/src/main/assets/LICENSE-McBopomofo.txt`。
