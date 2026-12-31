@@ -4,6 +4,7 @@
 set -e
 cd "$(dirname "$0")"
 VC=3; VN=1.2
+OUT=MeowZhuyin-$VN.apk
 JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 B=build-cli; S=app/src/main
 rm -rf $B; mkdir -p $B/cls $B/gen
@@ -15,5 +16,5 @@ javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -d $B/cl
 dalvik-exchange --dex --min-sdk-version=26 --output=$B/classes.dex $B/cls
 (cd $B && zip -q base.apk classes.dex && zipalign -f 4 base.apk aligned.apk)
 apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
-  --v1-signing-enabled true --v2-signing-enabled true --out MeowZhuyin.apk $B/aligned.apk
-apksigner verify MeowZhuyin.apk && ls -la MeowZhuyin.apk
+  --v1-signing-enabled true --v2-signing-enabled true --out $OUT $B/aligned.apk
+apksigner verify $OUT && ls -la $OUT

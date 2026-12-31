@@ -4,7 +4,7 @@
 
 ## 安裝
 
-1. 安裝 `MeowZhuyin.apk`（需允許安裝未知來源的 App）。
+1. 安裝 `release/` 裡的 `MeowZhuyin-版號.apk`（需允許安裝未知來源的 App）。
 2. 打開「喵注音」，依序按 1（啟用）和 2（切換）。
 
 ## 打字
@@ -35,7 +35,7 @@
 ## 編譯
 
 - Android Studio：直接開啟此資料夾。
-- 命令列（Debian/Ubuntu，不需 Gradle）：`./build.sh`
+- 命令列（Debian/Ubuntu，不需 Gradle）：`./build.sh`，產生 `MeowZhuyin-版號.apk`
 - 測試與動畫預覽（在電腦上跑，不需手機）：`test/run.sh`
 
 `debug.keystore` 是公開的測試金鑰，只供自己安裝；要上架請換成自己的金鑰。
