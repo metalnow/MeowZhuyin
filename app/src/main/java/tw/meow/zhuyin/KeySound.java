@@ -5,25 +5,28 @@ import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.SoundPool;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
+import java.util.Random;
 
-/** 播放按鍵音效。標準音用系統按鍵聲，其餘由 Tones 合成後交給 SoundPool。 */
+/** 播放按鍵音效。標準音用系統按鍵聲，其餘用 res/raw 的音檔。 */
 final class KeySound implements KeyboardView.Clicks {
-    static final int STANDARD = 0, MEOW = 1, PAW = 2;
-    static final String[] NAMES = {"標準", "喵叫", "肉球輕踏"};
-    static final int[] KINDS = {STANDARD, MEOW, PAW};
+    static final String[] NAMES = {"標準", "肉球＋喵叫", "肉球", "喵叫"};
+    static final int[] KINDS = {SoundPack.STANDARD, SoundPack.MIX, SoundPack.PAW, SoundPack.MEOW};
     static final String[] VOLUME_NAMES = {"小", "中", "大"};
     static final int[] VOLUMES = {15, 40, 100};
     static final int DEFAULT_VOLUME = 40;
 
+    /** 順序與 SoundPack 的編號相同。 */
+    private static final int[] FILES = {R.raw.paw_01, R.raw.paw_02, R.raw.paw_03, R.raw.paw_04, R.raw.paw_space, R.raw.paw_backspace,
+            R.raw.meow_short_01, R.raw.meow_short_02, R.raw.meow_short_03, R.raw.meow_trill, R.raw.meow_enter};
+
     private final Context ctx;
     private final AudioManager am;
+    private final SoundPack pack = new SoundPack(new Random());
+    private final int[] ids = new int[FILES.length];
     private SoundPool pool;
-    private int kind = STANDARD, sample;
+    private int kind, loaded;
     private float volume;
-    private boolean on, ready, pending;
+    private boolean on, pending;
 
     KeySound(Context c) {
         ctx = c;
@@ -33,34 +36,37 @@ final class KeySound implements KeyboardView.Clicks {
     void configure(SharedPreferences p) {
         on = p.getBoolean(Prefs.SOUND, false);
         volume = p.getInt(Prefs.VOLUME, DEFAULT_VOLUME) / 100f;
-        int k = p.getInt(Prefs.SOUND_KIND, STANDARD);
-        boolean synth = on && k != STANDARD;
-        if (k != kind || !synth) release();
-        kind = k;
-        if (synth && pool == null) load();
+        kind = p.getInt(Prefs.SOUND_KIND, SoundPack.STANDARD);
+        if (!on || kind == SoundPack.STANDARD) release();
+        else if (pool == null) load();
     }
 
-    @Override public void play() {
+    @Override public void play(int type) {
         if (!on) return;
-        if (kind == STANDARD) {
+        if (kind == SoundPack.STANDARD) {
             if (am != null) am.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD, volume);
-        } else if (ready) {
-            // 每次音高略有不同，連續打字才不會單調
-            pool.play(sample, volume, volume, 1, 0, 0.94f + 0.12f * (float) Math.random());
+            return;
         }
+        play1(pack.main(kind, type));
+        play1(pack.surprise(kind, type));
     }
 
     /** 設定頁試聽：還沒載入完就等載入完再播。 */
     void preview() {
-        if (kind != STANDARD && !ready) pending = true;
-        else play();
+        if (kind != SoundPack.STANDARD && loaded < FILES.length) { pending = true; return; }
+        play(Key.CHAR);
+        if (kind == SoundPack.MIX) play1(SoundPack.MEOW1);
     }
 
     void release() {
         if (pool != null) pool.release();
         pool = null;
-        ready = pending = false;
+        loaded = 0;
+        pending = false;
     }
+
+    /** 尚未載入完的音檔，SoundPool 會直接略過。 */
+    private void play1(int i) { if (i != SoundPack.NONE && pool != null) pool.play(ids[i], volume, volume, 1, 0, 1); }
 
     private void load() {
         pool = new SoundPool.Builder().setMaxStreams(4).setAudioAttributes(new AudioAttributes.Builder()
@@ -68,21 +74,11 @@ final class KeySound implements KeyboardView.Clicks {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
         pool.setOnLoadCompleteListener(new SoundPool.OnLoadCompleteListener() {
             @Override public void onLoadComplete(SoundPool sp, int id, int status) {
-                if (sp != pool || status != 0) return;
-                ready = true;
-                if (pending) { pending = false; play(); }
+                if (sp != pool || ++loaded < FILES.length || !pending) return;
+                pending = false;
+                preview();
             }
         });
-        File f = null;
-        try {
-            f = File.createTempFile("key", ".wav", ctx.getCacheDir());
-            FileOutputStream o = new FileOutputStream(f);
-            try { o.write(kind == MEOW ? Tones.meow() : Tones.paw()); } finally { o.close(); }
-            sample = pool.load(f.getPath(), 1);
-        } catch (IOException e) {
-            release(); // 空間不足時就不出聲，不影響打字
-        } finally {
-            if (f != null) f.delete(); // load() 已持有檔案描述子
-        }
+        for (int i = 0; i < FILES.length; i++) ids[i] = pool.load(ctx, FILES[i], 1);
     }
 }

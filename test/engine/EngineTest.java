@@ -30,15 +30,20 @@ public class EngineTest {
         File f = File.createTempFile("udict", ""); UserDict d = new UserDict(f); d.learn("拉菲", new int[]{1, 2}, -5); d.save(); check("persist", new UserDict(f).entries.size() == 1);
         t = System.nanoTime(); System.out.println("台灣→" + lex.following("台灣", 8) + " 謝→" + lex.following("謝", 8) + " " + (System.nanoTime() - t) / 1e6 + "ms");
         StringBuilder w = new StringBuilder(); for (int i = 0; i < 20; i++) w.append("ㄕ"); for (int i = 0; i < 5; i++) { t = System.nanoTime(); c = type(w.toString()); System.out.println("worst 20 keys " + (System.nanoTime() - t) / 1e6 + "ms, " + c.cands.size()); }
-        tone("meow", Tones.meow()); tone("paw", Tones.paw());
+        sounds();
         System.out.println(fail == 0 ? "ALL PASS" : fail + " FAILED"); System.exit(fail);
     }
-    /** WAV 長度正確、音量夠且不破音、頭尾歸零（避免爆音）。 */
-    static void tone(String n, byte[] w) throws IOException {
-        java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(w).order(java.nio.ByteOrder.LITTLE_ENDIAN); int peak = 0, last = w.length - 2;
-        for (int i = 44; i < w.length; i += 2) peak = Math.max(peak, Math.abs(b.getShort(i)));
-        check("tone " + n + " peak " + peak, b.getInt(40) == w.length - 44 && peak > 15000 && peak < 32000 && Math.abs(b.getShort(44)) < 300 && Math.abs(b.getShort(last)) < 300);
-        String dir = System.getProperty("tones"); if (dir != null) { FileOutputStream o = new FileOutputStream(new File(dir, n + ".wav")); o.write(w); o.close(); }
+    static void sounds() {
+        SoundPack p = new SoundPack(new java.util.Random(1)); boolean repeat = false, paws = true, meows = true; int last = -1, since = 0, min = 99, max = 0, hits = 0;
+        for (int i = 0; i < 5000; i++) {
+            int m = p.main(SoundPack.MIX, Key.CHAR), s = p.surprise(SoundPack.MIX, Key.CHAR); since++;
+            repeat |= m == last; last = m; paws &= m >= 0 && m < 4;
+            if (s != SoundPack.NONE) { meows &= s >= 6 && s <= 9; if (hits++ > 0) { min = Math.min(min, since); max = Math.max(max, since); } since = 0; }
+        }
+        check("mix paws, no repeat", paws && !repeat); check("surprise meow every " + min + "-" + max, meows && min == 15 && max == 25);
+        check("space/back/enter", p.main(SoundPack.MIX, Key.SPACE) == SoundPack.PAW_SPACE && p.main(SoundPack.MIX, Key.BACK) == SoundPack.PAW_BACK && p.main(SoundPack.MIX, Key.ENTER) == SoundPack.MEOW_ENTER);
+        boolean quiet = true, cat = true; for (int i = 0; i < 500; i++) { for (int t = -1; t <= Key.ALPHA; t++) quiet &= p.main(SoundPack.PAW, t) < 6 && p.surprise(SoundPack.PAW, t) == SoundPack.NONE; int m = p.main(SoundPack.MEOW, Key.CHAR); cat &= m >= 6 && m <= 8; }
+        check("paw only never meows", quiet); check("meow only", cat);
     }
     static int idx(Composer c, String t) { for (int i = 0; i < c.cands.size(); i++) if (c.cands.get(i).text.equals(t)) return i; throw new RuntimeException("no " + t); }
 }

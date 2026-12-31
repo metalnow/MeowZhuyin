@@ -31,7 +31,8 @@ public final class KeyboardView extends View implements Composer.Glyphs {
         void onTheme(int theme, int coat);
     }
 
-    interface Clicks { void play(); }
+    /** type 為 Key 的類型；點候選字、工具列等非按鍵則為 TAP。 */
+    interface Clicks { int TAP = -1; void play(int type); }
 
     private static final int NONE = 0, EMOJI = 1, KAOMOJI = 2, CANDS = 3;
     private static final int T_NONE = 0, T_KEY = 1, T_STRIP = 2, T_PANEL = 3, T_CURSOR = 4;
@@ -271,7 +272,7 @@ public final class KeyboardView extends View implements Composer.Glyphs {
             touchKey = keyAt(x, y);
             if (touchKey != null) {
                 touchKey.down = true;
-                buzz();
+                buzz(touchKey.type);
                 cat.press(touchKey.r.centerX(), touchKey.r.centerY(), touchKey.type == Key.BACK, now());
                 if (touchKey.type == Key.BACK || touchKey.type == Key.LANG) postDelayed(hold, 420);
                 cursorX = x;
@@ -443,9 +444,11 @@ public final class KeyboardView extends View implements Composer.Glyphs {
         stripScroll = Math.max(0, Math.min(Math.max(0, candX[candX.length - 1] - candRight()), stripScroll));
     }
 
-    private void buzz() {
+    private void buzz() { buzz(Clicks.TAP); }
+
+    private void buzz(int type) {
         if (haptic) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
-        if (sound && clicks != null) clicks.play();
+        if (sound && clicks != null) clicks.play(type);
     }
 
     // ---- 繪製 ----

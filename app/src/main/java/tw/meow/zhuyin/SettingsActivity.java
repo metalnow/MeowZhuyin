@@ -62,7 +62,7 @@ public final class SettingsActivity extends Activity implements SharedPreference
         choice(Prefs.HEIGHT, "按鍵高度", new String[]{"矮", "標準", "高"}, new int[]{88, 100, 114}, 100);
         toggle(Prefs.HAPTIC, "按鍵震動", true);
         toggle(Prefs.SOUND, "按鍵音效", false);
-        soundKind = choice(Prefs.SOUND_KIND, "音效種類", KeySound.NAMES, KeySound.KINDS, KeySound.STANDARD);
+        soundKind = choice(Prefs.SOUND_KIND, "音效種類", KeySound.NAMES, KeySound.KINDS, SoundPack.STANDARD);
         soundVolume = choice(Prefs.VOLUME, "音效音量", KeySound.VOLUME_NAMES, KeySound.VOLUMES, KeySound.DEFAULT_VOLUME);
         sound = new KeySound(this);
         applySound();
