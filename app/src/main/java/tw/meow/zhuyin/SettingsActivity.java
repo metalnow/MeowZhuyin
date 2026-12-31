@@ -21,10 +21,11 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
-public final class SettingsActivity extends Activity {
+public final class SettingsActivity extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
     private SharedPreferences p;
     private LinearLayout list;
-    private Button enable, choose;
+    private Button enable, choose, soundKind, soundVolume;
+    private KeySound sound;
     private float d;
 
     @Override protected void onCreate(Bundle b) {
@@ -61,6 +62,11 @@ public final class SettingsActivity extends Activity {
         choice(Prefs.HEIGHT, "按鍵高度", new String[]{"矮", "標準", "高"}, new int[]{88, 100, 114}, 100);
         toggle(Prefs.HAPTIC, "按鍵震動", true);
         toggle(Prefs.SOUND, "按鍵音效", false);
+        soundKind = choice(Prefs.SOUND_KIND, "音效種類", KeySound.NAMES, KeySound.KINDS, KeySound.STANDARD);
+        soundVolume = choice(Prefs.VOLUME, "音效音量", KeySound.VOLUME_NAMES, KeySound.VOLUMES, KeySound.DEFAULT_VOLUME);
+        sound = new KeySound(this);
+        applySound();
+        p.registerOnSharedPreferenceChangeListener(this);
 
         head("選字");
         toggle(Prefs.SUGGEST, "送出後顯示聯想詞", true);
@@ -69,6 +75,26 @@ public final class SettingsActivity extends Activity {
             @Override public void onClick(View v) { confirmClear(); }
         });
         note("所有輸入都在手機上處理。這個 App 沒有網路權限，密碼欄位不會學習。\n\n詞庫：McBopomofo 小麥注音（MIT License）");
+    }
+
+    @Override protected void onDestroy() {
+        p.unregisterOnSharedPreferenceChangeListener(this);
+        sound.release();
+        super.onDestroy();
+    }
+
+    /** 改了音效設定就立刻播一聲試聽。 */
+    @Override public void onSharedPreferenceChanged(SharedPreferences sp, String key) {
+        if (!Prefs.SOUND.equals(key) && !Prefs.SOUND_KIND.equals(key) && !Prefs.VOLUME.equals(key)) return;
+        applySound();
+        if (p.getBoolean(Prefs.SOUND, false)) sound.preview();
+    }
+
+    private void applySound() {
+        boolean on = p.getBoolean(Prefs.SOUND, false);
+        soundKind.setEnabled(on);
+        soundVolume.setEnabled(on);
+        sound.configure(p);
     }
 
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) status(); }
@@ -133,7 +159,7 @@ public final class SettingsActivity extends Activity {
         list.addView(s);
     }
 
-    private void choice(final String key, final String label, final String[] names, final int[] vals, final int def) {
+    private Button choice(final String key, final String label, final String[] names, final int[] vals, final int def) {
         final Button b = button("", null);
         final Runnable show = new Runnable() {
             @Override public void run() { b.setText(label + "：" + names[index(vals, p.getInt(key, def))]); }
@@ -151,6 +177,7 @@ public final class SettingsActivity extends Activity {
                         }).show();
             }
         });
+        return b;
     }
 
     private static int index(int[] a, int v) {

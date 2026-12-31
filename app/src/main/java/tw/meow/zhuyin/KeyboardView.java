@@ -7,7 +7,6 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Typeface;
-import android.media.AudioManager;
 import android.os.SystemClock;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -32,6 +31,8 @@ public final class KeyboardView extends View implements Composer.Glyphs {
         void onTheme(int theme, int coat);
     }
 
+    interface Clicks { void play(); }
+
     private static final int NONE = 0, EMOJI = 1, KAOMOJI = 2, CANDS = 3;
     private static final int T_NONE = 0, T_KEY = 1, T_STRIP = 2, T_PANEL = 3, T_CURSOR = 4;
     static final int AUTO = 0, LIGHT = 1, DARK = 2;
@@ -47,6 +48,7 @@ public final class KeyboardView extends View implements Composer.Glyphs {
 
     final Cat cat = new Cat();
     private Listener listener;
+    private Clicks clicks;
     private Theme theme;
     private int themeMode, coat;
     private final float d;
@@ -112,6 +114,7 @@ public final class KeyboardView extends View implements Composer.Glyphs {
     }
 
     void setListener(Listener l) { listener = l; }
+    void setClicks(Clicks c) { clicks = c; }
     long now() { return SystemClock.uptimeMillis(); }
     int page() { return panel != NONE && panel != CANDS ? Key.PANEL : sym ? (more ? Key.SYM2 : Key.SYM1) : zhuyin ? Key.ZHUYIN : Key.ENGLISH; }
     int background() { return theme.bg; }
@@ -442,10 +445,7 @@ public final class KeyboardView extends View implements Composer.Glyphs {
 
     private void buzz() {
         if (haptic) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
-        if (sound) {
-            AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
-            if (am != null) am.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD, 0.4f);
-        }
+        if (sound && clicks != null) clicks.play();
     }
 
     // ---- 繪製 ----

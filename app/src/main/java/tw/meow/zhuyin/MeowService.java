@@ -22,6 +22,7 @@ public final class MeowService extends InputMethodService implements ImeCore.Out
     private UserDict user;
     private KeyboardView view;
     private ImeCore core;
+    private KeySound clicks;
     private long clearedAt;
 
     @Override public void onCreate() {
@@ -34,10 +35,17 @@ public final class MeowService extends InputMethodService implements ImeCore.Out
         }
         user = new UserDict(new File(getFilesDir(), "user.tsv"));
         clearedAt = Prefs.get(this).getLong(Prefs.CLEARED, 0);
+        clicks = new KeySound(this);
+    }
+
+    @Override public void onDestroy() {
+        clicks.release();
+        super.onDestroy();
     }
 
     @Override public View onCreateInputView() {
         view = new KeyboardView(this);
+        view.setClicks(clicks);
         core = new ImeCore(lex, user, view, this);
         applyPrefs();
         return view;
@@ -55,6 +63,7 @@ public final class MeowService extends InputMethodService implements ImeCore.Out
         view.configure(p.getInt(Prefs.THEME, KeyboardView.AUTO), p.getInt(Prefs.COAT, Theme.BLACK), p.getBoolean(Prefs.CAT, true),
                 p.getBoolean(Prefs.PRINTS, true), p.getBoolean(Prefs.HAPTIC, true), p.getBoolean(Prefs.SOUND, false),
                 p.getInt(Prefs.HEIGHT, 100) / 100f);
+        clicks.configure(p);
         long c = p.getLong(Prefs.CLEARED, 0);
         if (c != clearedAt) { clearedAt = c; user.clear(); }
         paintNavBar();

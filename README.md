@@ -19,6 +19,10 @@
 | 長按「中/英」 | 切換其他輸入法 |
 | 長按刪除 | 連續刪除 |
 
+## 音效
+
+在「喵注音」App 的「鍵盤」區塊打開「按鍵音效」（預設關閉），就能選種類（標準、喵叫、肉球輕踏）和音量（小、中、大），選了會立刻試聽。喵叫和肉球聲由程式合成，沒有使用外部音檔。
+
 ## 編譯
 
 - Android Studio：直接開啟此資料夾。
@@ -34,6 +38,7 @@
 | `Cat.java` | 貓的動作、表情與繪製 |
 | `KeyboardView.java`、`Key.java` | 版面、觸控、繪製 |
 | `Composer.java`、`Lexicon.java`、`UserDict.java` | 整句轉換、詞庫、選字學習 |
+| `KeySound.java`、`Tones.java` | 按鍵音效的播放與合成 |
 | `ImeCore.java` | 按鍵事件到文字 |
 | `MeowService.java` | 與 Android 系統的介面 |
 | `tools/build_lexicon.py` | 由 McBopomofo 的 `data.txt` 產生詞庫 |

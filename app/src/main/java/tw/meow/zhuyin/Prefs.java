@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 
 final class Prefs {
     static final String THEME = "theme", COAT = "coat", CAT = "cat", PRINTS = "prints", HAPTIC = "haptic",
-            SOUND = "sound", HEIGHT = "height", SUGGEST = "suggest", LEARN = "learn", CLEARED = "cleared";
+            SOUND = "sound", SOUND_KIND = "sound_kind", VOLUME = "volume", HEIGHT = "height", SUGGEST = "suggest", LEARN = "learn", CLEARED = "cleared";
     private Prefs() {}
     static SharedPreferences get(Context c) { return c.getSharedPreferences("settings", Context.MODE_PRIVATE); }
 }

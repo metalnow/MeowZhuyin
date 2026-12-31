@@ -3,7 +3,7 @@
 #   apt install default-jdk-headless aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
 set -e
 cd "$(dirname "$0")"
-VC=1; VN=1.0
+VC=2; VN=1.1
 JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 B=build-cli; S=app/src/main
 rm -rf $B; mkdir -p $B/cls $B/gen
