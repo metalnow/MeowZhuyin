@@ -5,3 +5,4 @@ build-cli/
 local.properties
 *.apk
 *.idsig
+!release/*.apk
