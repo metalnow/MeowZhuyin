@@ -30,8 +30,16 @@ public class EngineTest {
         File f = File.createTempFile("udict", ""); UserDict d = new UserDict(f); d.learn("拉菲", new int[]{1, 2}, -5); d.save(); check("persist", new UserDict(f).entries.size() == 1);
         t = System.nanoTime(); System.out.println("台灣→" + lex.following("台灣", 8) + " 謝→" + lex.following("謝", 8) + " " + (System.nanoTime() - t) / 1e6 + "ms");
         StringBuilder w = new StringBuilder(); for (int i = 0; i < 20; i++) w.append("ㄕ"); for (int i = 0; i < 5; i++) { t = System.nanoTime(); c = type(w.toString()); System.out.println("worst 20 keys " + (System.nanoTime() - t) / 1e6 + "ms, " + c.cands.size()); }
-        sounds();
+        sounds(); english(new File(a[0]).getParent());
         System.out.println(fail == 0 ? "ALL PASS" : fail + " FAILED"); System.exit(fail);
+    }
+    static void english(String dir) throws Exception {
+        long t = System.nanoTime(); English e = new English(new FileInputStream(dir + "/english.bin")); System.out.println("english load ms " + (System.nanoTime() - t) / 1e6);
+        String[][] top = {{"hel", "help"}, {"Tha", "That"}, {"teh", "the"}, {"recieve", "receive"}, {"dont", "don't"}, {"im", "I'm"}, {"i", "I"}, {"mond", "Monday"}, {"taiw", "Taiwan"}, {"THAN", "THANKS"},
+            {"你好wor", "work"}, {"\"tomor", "tomorrow"}, {"iph", "iPhone"}, {"don't", null}, {"foo@gma", null}, {"www.goo", null}, {"abc ", null}};
+        for (String[] w : top) { t = System.nanoTime(); java.util.List<String> r = e.suggest(w[0], false); double ms = (System.nanoTime() - t) / 1e6; check("en " + w[0] + " → " + r + " " + ms + "ms", w[1] == null ? r.isEmpty() : w[1].equals(w[0]) || r.indexOf(w[1]) >= 0 && r.indexOf(w[1]) < 3); }
+        check("en next thank → " + e.suggest("Thank ", true), e.suggest("Thank ", true).contains("you")); check("en no next after period", e.suggest("Thank. ", true).isEmpty()); check("en no next when off", e.suggest("Thank ", false).isEmpty());
+        for (String w : new String[]{"s", "good", "xqzv", "helo", "tomorow"}) System.out.println("  " + w + " " + e.suggest(w, true) + e.suggest(w + " ", true));
     }
     static void sounds() {
         SoundPack p = new SoundPack(new java.util.Random(1)); boolean repeat = false, paws = true, meows = true; int last = -1, since = 0, min = 99, max = 0, hits = 0;

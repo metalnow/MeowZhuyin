@@ -19,6 +19,8 @@ public final class MeowService extends InputMethodService implements ImeCore.Out
     private static final int NO_LEARNING = 0x1000000; // EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING (API 26)
 
     private Lexicon lex;
+    private English english;
+    private boolean selecting;
     private UserDict user;
     private KeyboardView view;
     private ImeCore core;
@@ -30,6 +32,8 @@ public final class MeowService extends InputMethodService implements ImeCore.Out
         try {
             InputStream in = getAssets().open("lexicon.bin");
             try { lex = new Lexicon(in); } finally { in.close(); }
+            in = getAssets().open("english.bin");
+            try { english = new English(in); } finally { in.close(); }
         } catch (IOException e) {
             throw new IllegalStateException("詞庫讀取失敗", e);
         }
@@ -92,11 +96,19 @@ public final class MeowService extends InputMethodService implements ImeCore.Out
         SharedPreferences p = Prefs.get(this);
         core.comp.learning = p.getBoolean(Prefs.LEARN, true) && !secret && (e.imeOptions & NO_LEARNING) == 0;
         core.suggest = p.getBoolean(Prefs.SUGGEST, true) && !secret;
+        selecting = e.initialSelStart != e.initialSelEnd;
+        core.english = text && !latin && (e.inputType & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0 && p.getBoolean(Prefs.ENGLISH, true) ? english : null;
         core.reset();
         if (!restarting) view.open(!latin && !digits, digits);
         view.setEnterLabel(enterLabel(e));
         view.setShift(view.page() == Key.ENGLISH && wantCaps());
         view.setLive(true);
+    }
+
+    @Override public void onUpdateSelection(int os, int oe, int ns, int ne, int cs, int ce) {
+        super.onUpdateSelection(os, oe, ns, ne, cs, ce);
+        selecting = ns != ne;
+        if (core != null && isInputViewShown()) core.cursorMoved();
     }
 
     @Override public void onFinishInputView(boolean finishing) {
@@ -127,6 +139,24 @@ public final class MeowService extends InputMethodService implements ImeCore.Out
     @Override public void commit(String s) {
         InputConnection ic = getCurrentInputConnection();
         if (ic != null) ic.commitText(s, 1);
+    }
+
+    @Override public void replace(int n, String s) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        ic.beginBatchEdit();
+        if (n > 0) ic.deleteSurroundingText(n, 0);
+        ic.commitText(s, 1);
+        ic.endBatchEdit();
+    }
+
+    @Override public String before() {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || selecting) return "";
+        CharSequence b = ic.getTextBeforeCursor(48, 0);
+        if (b == null || b.length() == 0) return "";
+        CharSequence a = ic.getTextAfterCursor(1, 0);
+        return a != null && a.length() > 0 && English.letter(a.charAt(0)) ? "" : b.toString();
     }
 
     /** 用按鍵事件刪除：有選取範圍、emoji 組合字時，各 App 都能正確處理。 */

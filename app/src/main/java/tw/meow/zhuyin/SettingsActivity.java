@@ -70,11 +70,12 @@ public final class SettingsActivity extends Activity implements SharedPreference
 
         head("選字");
         toggle(Prefs.SUGGEST, "送出後顯示聯想詞", true);
+        toggle(Prefs.ENGLISH, "英文選字", true);
         toggle(Prefs.LEARN, "記住我選過的詞", true);
         button("清除已記住的詞", new View.OnClickListener() {
             @Override public void onClick(View v) { confirmClear(); }
         });
-        note("所有輸入都在手機上處理。這個 App 沒有網路權限，密碼欄位不會學習。\n\n詞庫：McBopomofo 小麥注音（MIT License）");
+        note("所有輸入都在手機上處理。這個 App 沒有網路權限，密碼欄位不會學習。\n\n詞庫：McBopomofo 小麥注音（MIT License）\n英文詞庫：SymSpell（MIT License）");
     }
 
     @Override protected void onDestroy() {

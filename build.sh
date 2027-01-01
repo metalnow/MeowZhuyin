@@ -3,7 +3,7 @@
 #   apt install default-jdk-headless aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
 set -e
 cd "$(dirname "$0")"
-VC=3; VN=1.2
+VC=4; VN=1.3
 OUT=MeowZhuyin-$VN.apk
 JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 B=build-cli; S=app/src/main

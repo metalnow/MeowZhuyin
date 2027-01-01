@@ -19,6 +19,15 @@
 | 長按「中/英」 | 切換其他輸入法 |
 | 長按刪除 | 連續刪除 |
 
+## 英文選字
+
+切到英文鍵盤打字時，上方會列出建議；點一下就換成那個字並補上空格。
+
+- 補完：`tomor` → tomorrow；大小寫會跟著你打的字。
+- 錯字與撇號：`teh` → the、`dont` → don't。只提供建議，不會自動改字。
+- 下一個詞：打完一個字加空格後出現（跟著「送出後顯示聯想詞」的設定）。
+- 密碼、網址、電子郵件等欄位不顯示。可在 App 的「選字」區塊關閉。
+
 ## 音效
 
 在「喵注音」App 的「鍵盤」區塊打開「按鍵音效」（預設關閉），就能選種類和音量（小、中、大），選了會立刻試聽。
@@ -48,10 +57,14 @@
 | `KeyboardView.java`、`Key.java` | 版面、觸控、繪製 |
 | `Composer.java`、`Lexicon.java`、`UserDict.java` | 整句轉換、詞庫、選字學習 |
 | `KeySound.java`、`SoundPack.java` | 按鍵音效的播放與選音 |
+| `English.java` | 英文補完、錯字建議與下一個詞 |
 | `ImeCore.java` | 按鍵事件到文字 |
 | `MeowService.java` | 與 Android 系統的介面 |
 | `tools/build_lexicon.py` | 由 McBopomofo 的 `data.txt` 產生詞庫 |
+| `tools/build_english.py` | 由 SymSpell 的詞頻表產生英文詞庫 |
 
 ## 詞庫授權
 
 詞庫來自 [McBopomofo 小麥注音](https://github.com/openvanilla/McBopomofo)，MIT License，全文在 `app/src/main/assets/LICENSE-McBopomofo.txt`。
+
+英文詞庫來自 [SymSpell](https://github.com/wolfgarbe/SymSpell)（經由 [symspellpy](https://github.com/mammothb/symspellpy)），MIT License，全文在 `app/src/main/assets/LICENSE-SymSpell.txt`。
